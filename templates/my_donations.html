@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}My Donations - FoodBridge{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h2 class="fw-bold mb-1" style="color: var(--fb-green-dark);">
+            <i class="bi bi-clock-history me-2"></i>My Donation History
+        </h2>
+        <p class="text-muted mb-0">Track all food items you have donated, their claim status, and collection confirmation.</p>
+    </div>
+    <a href="{{ url_for('add_food') }}" class="btn btn-fb-orange">
+        <i class="bi bi-plus-circle me-1"></i>Add New Donation
+    </a>
+</div>
+
+<!-- Status Filter Pills -->
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <a href="{{ url_for('my_donations', status='all') }}"
+       class="btn btn-sm {% if status_filter == 'all' %}btn-fb-primary{% else %}btn-outline-secondary rounded-3{% endif %}">
+        All ({{ stats.total }})
+    </a>
+    <a href="{{ url_for('my_donations', status='available') }}"
+       class="btn btn-sm {% if status_filter == 'available' %}btn-fb-primary{% else %}btn-outline-secondary rounded-3{% endif %}">
+        Available ({{ stats.available }})
+    </a>
+    <a href="{{ url_for('my_donations', status='claimed') }}"
+       class="btn btn-sm {% if status_filter == 'claimed' %}btn-fb-primary{% else %}btn-outline-secondary rounded-3{% endif %}">
+        Claimed ({{ stats.claimed }})
+    </a>
+    <a href="{{ url_for('my_donations', status='collected') }}"
+       class="btn btn-sm {% if status_filter == 'collected' %}btn-fb-primary{% else %}btn-outline-secondary rounded-3{% endif %}">
+        Collected ({{ stats.collected }})
+    </a>
+    <a href="{{ url_for('my_donations', status='expired') }}"
+       class="btn btn-sm {% if status_filter == 'expired' %}btn-fb-primary{% else %}btn-outline-secondary rounded-3{% endif %}">
+        Expired ({{ stats.expired }})
+    </a>
+</div>
+
+{% if donations %}
+    <div class="row g-4">
+        {% for item in donations %}
+            {% set is_expired = (item.status == 'available' and item.deadline < current_time) %}
+            <div class="col-md-6">
+                <div class="fb-card p-4 h-100 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="fb-badge-category">{{ item.category }}</span>
+                        {% if item.status == 'collected' %}
+                            <span class="badge rounded-pill fb-badge-collected">Collected</span>
+                        {% elif item.status == 'claimed' %}
+                            <span class="badge rounded-pill fb-badge-claimed">Claimed - Awaiting Pickup</span>
+                        {% elif is_expired %}
+                            <span class="badge rounded-pill fb-badge-expired">Expired</span>
+                        {% else %}
+                            <span class="badge rounded-pill fb-badge-available">Available</span>
+                        {% endif %}
+                    </div>
+
+                    <h5 class="fw-bold mb-1">{{ item.food_name }}</h5>
+                    <p class="small text-muted mb-3">{{ item.description }}</p>
+
+                    <div class="small mb-3">
+                        <div class="mb-1"><strong>Quantity:</strong> {{ item.quantity }}</div>
+                        <div class="mb-1"><strong>Pickup Address:</strong> {{ item.pickup_address }}</div>
+                        <div class="mb-1"><strong>Collection Deadline:</strong> {{ item.deadline }}</div>
+                        <div><strong>Listed On:</strong> {{ item.created_at }}</div>
+                    </div>
+
+                    {% if item.receiver_name %}
+                        <div class="p-3 rounded-3 mb-3 small" style="background-color: var(--fb-cream);">
+                            <div class="fw-semibold mb-1">
+                                <i class="bi bi-person-check me-1 text-success"></i>Claimed By: {{ item.receiver_name }}
+                            </div>
+                            <div><strong>Phone:</strong> {{ item.receiver_phone }}</div>
+                            <div><strong>Claimed At:</strong> {{ item.claimed_at }}</div>
+                            {% if item.collected_at %}
+                                <div><strong>Collected At:</strong> {{ item.collected_at }}</div>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+
+                    <div class="mt-auto">
+                        {% if item.status == 'claimed' %}
+                            <form action="{{ url_for('mark_collected', donation_id=item.id) }}" method="POST"
+                                  data-confirm="Confirm that '{{ item.food_name }}' has been collected by {{ item.receiver_name }}?">
+                                <button type="submit" class="btn btn-fb-primary w-100">
+                                    <i class="bi bi-check2-all me-1"></i>Mark as Collected
+                                </button>
+                            </form>
+                        {% elif item.status == 'collected' %}
+                            <div class="text-success small fw-semibold text-center py-2 border rounded-3 bg-light">
+                                <i class="bi bi-patch-check-fill me-1"></i>Handover Completed
+                            </div>
+                        {% elif is_expired %}
+                            <div class="text-danger small fw-semibold text-center py-2 border rounded-3 bg-light">
+                                <i class="bi bi-exclamation-circle me-1"></i>Deadline passed without claim
+                            </div>
+                        {% else %}
+                            <div class="text-muted small text-center py-2 border rounded-3 bg-light">
+                                Waiting for a receiver to claim
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="fb-card p-5 text-center">
+        <i class="bi bi-basket fs-1 text-muted d-block mb-2"></i>
+        <h5 class="fw-semibold">No donations in this category</h5>
+        <p class="text-muted mb-3">List surplus food so nearby receivers can claim it quickly.</p>
+        <a href="{{ url_for('add_food') }}" class="btn btn-fb-orange">Add Food Donation</a>
+    </div>
+{% endif %}
+{% endblock %}

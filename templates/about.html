@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}About - FoodBridge{% endblock %}
+
+{% block content %}
+<div class="fb-hero mb-5">
+    <div class="row align-items-center gy-3">
+        <div class="col-lg-8">
+            <span class="fb-hero-badge mb-3">
+                <i class="bi bi-globe2"></i>About FoodBridge
+            </span>
+            <h1 class="fw-bold mb-3">Turning Surplus Food Into Community Support</h1>
+            <p class="lead mb-0 text-white-75">
+                FoodBridge is a community-focused web application built to minimize edible food waste
+                by giving donors and receivers a fast, reliable way to coordinate food rescue.
+            </p>
+        </div>
+        <div class="col-lg-4 text-lg-end">
+            <div class="fb-hero-card text-start">
+                <div class="small text-white-50">Platform Snapshot</div>
+                <div class="fs-4 fw-bold mt-1">{{ stats.total_donations }} Donations Posted</div>
+                <div class="small text-white-75">{{ stats.collected_donations }} Successfully Collected</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-md-6">
+        <div class="fb-card p-4 h-100">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="fb-stat-icon fb-icon-green">
+                    <i class="bi bi-bullseye"></i>
+                </div>
+                <h4 class="fw-bold mb-0">Our Mission</h4>
+            </div>
+            <p class="text-muted mb-0">
+                Every day, large quantities of fresh, edible food go unused at restaurants, bakeries,
+                hostels, and events while shelters and low-income families struggle for meals.
+                FoodBridge solves this coordination gap with a simple, transparent digital bridge.
+            </p>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="fb-card p-4 h-100">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="fb-stat-icon fb-icon-orange">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <h4 class="fw-bold mb-0">Food Safety &amp; Rules</h4>
+            </div>
+            <ul class="text-muted mb-0 ps-3">
+                <li>Every donation specifies category, quantity, pickup address, and deadline.</li>
+                <li>Expired food items are automatically blocked from being claimed.</li>
+                <li>Each donation can only be claimed once using safe database transactions.</li>
+                <li>Donors confirm handover by marking claimed food as collected.</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="fb-section-cream">
+    <h4 class="fw-bold mb-3 text-center" style="color: var(--fb-green-dark);">Who Can Use FoodBridge?</h4>
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="fb-card p-4 h-100">
+                <h5 class="fw-bold text-success"><i class="bi bi-gift me-2"></i>For Donors</h5>
+                <p class="small text-muted mb-3">
+                    Restaurants, caterers, college canteens, bakeries, and households can post surplus food in under a minute
+                    and track when it is claimed and picked up.
+                </p>
+                {% if not session.get('user_id') %}
+                    <a href="{{ url_for('register') }}" class="btn btn-sm btn-fb-primary">Register as Donor</a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="fb-card p-4 h-100">
+                <h5 class="fw-bold" style="color: var(--fb-orange);"><i class="bi bi-people me-2"></i>For Receivers</h5>
+                <p class="small text-muted mb-3">
+                    NGOs, charitable trusts, old-age homes, and community kitchens can search live food listings
+                    by name or category and reserve pickups immediately.
+                </p>
+                {% if not session.get('user_id') %}
+                    <a href="{{ url_for('register') }}" class="btn btn-sm btn-fb-orange">Register as Receiver</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

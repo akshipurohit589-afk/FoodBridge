@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Register - FoodBridge{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-3">
+    <div class="col-md-8 col-lg-7">
+        <div class="fb-card p-4 p-md-5">
+            <div class="text-center mb-4">
+                <div class="fb-stat-icon fb-icon-orange mx-auto mb-3">
+                    <i class="bi bi-person-plus-fill"></i>
+                </div>
+                <h2 class="fw-bold" style="color: var(--fb-green-dark);">Create Your Account</h2>
+                <p class="text-muted small mb-0">Join FoodBridge as a food donor or a community receiver</p>
+            </div>
+
+            <form id="registerForm" action="{{ url_for('register') }}" method="POST">
+                <!-- Role Selection -->
+                <div class="mb-4">
+                    <label class="form-label fw-semibold d-block">Select Your Role</label>
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <input type="radio" class="btn-check" name="role" id="roleDonor" value="donor"
+                                   {% if form_data.get('role', 'donor') == 'donor' %}checked{% endif %} required>
+                            <label class="fb-role-option d-block text-center" for="roleDonor">
+                                <i class="bi bi-gift fs-4 d-block mb-1"></i>
+                                <div class="fw-bold">Food Donor</div>
+                                <small class="text-muted">Restaurants, events, or individuals sharing food</small>
+                            </label>
+                        </div>
+                        <div class="col-sm-6">
+                            <input type="radio" class="btn-check" name="role" id="roleReceiver" value="receiver"
+                                   {% if form_data.get('role') == 'receiver' %}checked{% endif %} required>
+                            <label class="fb-role-option d-block text-center" for="roleReceiver">
+                                <i class="bi bi-people fs-4 d-block mb-1"></i>
+                                <div class="fw-bold">Food Receiver</div>
+                                <small class="text-muted">NGOs, shelters, or community volunteers</small>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="name" class="form-label fw-semibold">Full Name / Organization</label>
+                        <input type="text" class="form-control" id="name" name="name"
+                               value="{{ form_data.get('name', '') }}" placeholder="e.g., Green Leaf Cafe" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="email" class="form-label fw-semibold">Email Address</label>
+                        <input type="email" class="form-control" id="email" name="email"
+                               value="{{ form_data.get('email', '') }}" placeholder="name@example.com" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="phone" class="form-label fw-semibold">Phone Number</label>
+                        <input type="text" class="form-control" id="phone" name="phone"
+                               value="{{ form_data.get('phone', '') }}" placeholder="e.g., 9876543210" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="address" class="form-label fw-semibold">Address</label>
+                        <input type="text" class="form-control" id="address" name="address"
+                               value="{{ form_data.get('address', '') }}" placeholder="Street, City" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="password" class="form-label fw-semibold">Password</label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="password" name="password"
+                                   minlength="6" placeholder="At least 6 characters" required>
+                            <button class="btn btn-outline-secondary toggle-password-btn" type="button"
+                                    data-target="password" aria-label="Toggle password visibility">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="confirm_password" class="form-label fw-semibold">Confirm Password</label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="confirm_password" name="confirm_password"
+                                   minlength="6" placeholder="Re-enter password" required>
+                            <button class="btn btn-outline-secondary toggle-password-btn" type="button"
+                                    data-target="confirm_password" aria-label="Toggle confirm password visibility">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="passwordMismatchMsg" class="alert alert-danger mt-3 d-none py-2 small">
+                    <i class="bi bi-exclamation-circle me-1"></i>Passwords do not match.
+                </div>
+
+                <button type="submit" class="btn btn-fb-orange w-100 py-2 mt-4 mb-3">
+                    <i class="bi bi-check2-circle me-1"></i>Create Account
+                </button>
+            </form>
+
+            <div class="text-center small text-muted">
+                Already have an account?
+                <a href="{{ url_for('login') }}" class="fw-semibold" style="color: var(--fb-green);">
+                    Login here
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

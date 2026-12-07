@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}Available Food - FoodBridge{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h2 class="fw-bold mb-1" style="color: var(--fb-green-dark);">
+            <i class="bi bi-search-heart me-2"></i>Available Food Donations
+        </h2>
+        <p class="text-muted mb-0">Browse active, unexpired surplus food ready for pickup.</p>
+    </div>
+    {% if session.get('user_role') == 'donor' %}
+        <a href="{{ url_for('add_food') }}" class="btn btn-fb-orange">
+            <i class="bi bi-plus-circle me-1"></i>Add Food Donation
+        </a>
+    {% endif %}
+</div>
+
+<!-- Search & Filter Bar -->
+<div class="fb-card p-3 p-md-4 mb-4">
+    <form action="{{ url_for('available_food') }}" method="GET" class="row g-3 align-items-end">
+        <div class="col-md-5">
+            <label for="searchInput" class="form-label small fw-semibold">Search by Food Name</label>
+            <div class="input-group">
+                <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                <input type="text" class="form-control" id="searchInput" name="search"
+                       value="{{ search_query }}" placeholder="e.g., Rice, Bread, Sandwiches...">
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <label for="categoryFilter" class="form-label small fw-semibold">Filter by Category</label>
+            <select class="form-select" id="categoryFilter" name="category">
+                <option value="All" {% if selected_category == 'All' or not selected_category %}selected{% endif %}>
+                    All Categories
+                </option>
+                {% for cat in food_categories %}
+                    <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>
+                        {{ cat }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-fb-primary flex-grow-1">
+                <i class="bi bi-funnel me-1"></i>Search
+            </button>
+            <a href="{{ url_for('available_food') }}" class="btn btn-outline-secondary rounded-3" title="Reset Filters">
+                Reset
+            </a>
+        </div>
+    </form>
+</div>
+
+<!-- Food Cards Grid -->
+{% if donations %}
+    <div class="row g-4">
+        {% for item in donations %}
+            <div class="col-md-6 col-lg-4">
+                <div class="fb-card fb-card-hover p-4 h-100 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <span class="fb-badge-category">{{ item.category }}</span>
+                        <span class="badge rounded-pill fb-badge-available">Available</span>
+                    </div>
+
+                    <h5 class="fw-bold mb-1">{{ item.food_name }}</h5>
+                    <p class="small text-muted mb-3">{{ item.description }}</p>
+
+                    <div class="mt-auto small">
+                        <div class="mb-1">
+                            <i class="bi bi-box-seam me-2 text-success"></i>
+                            <strong>Quantity:</strong> {{ item.quantity }}
+                        </div>
+                        <div class="mb-1">
+                            <i class="bi bi-person me-2 text-primary"></i>
+                            <strong>Donor:</strong> {{ item.donor_name }} ({{ item.donor_phone }})
+                        </div>
+                        <div class="mb-1">
+                            <i class="bi bi-geo-alt me-2 text-danger"></i>
+                            <strong>Pickup Address:</strong> {{ item.pickup_address }}
+                        </div>
+                        <div class="mb-3 d-flex justify-content-between align-items-center">
+                            <span>
+                                <i class="bi bi-calendar-event me-2 text-warning"></i>
+                                <strong>Deadline:</strong> {{ item.deadline }}
+                            </span>
+                            <span class="small fw-semibold text-muted" data-deadline="{{ item.deadline }}"></span>
+                        </div>
+
+                        {% if session.get('user_role') == 'receiver' %}
+                            <form action="{{ url_for('claim_food', donation_id=item.id) }}" method="POST"
+                                  data-confirm="Do you want to claim '{{ item.food_name }}'?">
+                                <button type="submit" class="btn btn-fb-orange w-100">
+                                    <i class="bi bi-hand-index-thumb me-1"></i>Claim Food
+                                </button>
+                            </form>
+                        {% elif session.get('user_role') == 'donor' %}
+                            <button type="button" class="btn btn-outline-secondary w-100" disabled>
+                                Only Receivers Can Claim
+                            </button>
+                        {% else %}
+                            <a href="{{ url_for('login') }}" class="btn btn-fb-outline w-100">
+                                Login as Receiver to Claim
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="fb-card p-5 text-center">
+        <i class="bi bi-search fs-1 text-muted d-block mb-2"></i>
+        <h5 class="fw-semibold">No matching available food found</h5>
+        <p class="text-muted mb-3">
+            Try clearing your search filters or check back later for newly added donations.
+        </p>
+        <a href="{{ url_for('available_food') }}" class="btn btn-fb-primary">Show All Available Food</a>
+    </div>
+{% endif %}
+{% endblock %}

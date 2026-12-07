@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}Donor Dashboard - FoodBridge{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h2 class="fw-bold mb-1" style="color: var(--fb-green-dark);">
+            <i class="bi bi-speedometer2 me-2"></i>Donor Dashboard
+        </h2>
+        <p class="text-muted mb-0">Welcome back, <strong>{{ session.get('user_name') }}</strong>. Manage your food donations and pickups.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('add_food') }}" class="btn btn-fb-orange">
+            <i class="bi bi-plus-circle me-1"></i>Add Food Donation
+        </a>
+        <a href="{{ url_for('my_donations') }}" class="btn btn-fb-outline">
+            <i class="bi bi-clock-history me-1"></i>Full History
+        </a>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="fb-stat-card d-flex align-items-center gap-3">
+            <div class="fb-stat-icon fb-icon-green">
+                <i class="bi bi-box2-heart"></i>
+            </div>
+            <div>
+                <div class="fs-3 fw-bold">{{ stats.total }}</div>
+                <div class="small text-muted">Total Donations</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="fb-stat-card d-flex align-items-center gap-3">
+            <div class="fb-stat-icon fb-icon-green">
+                <i class="bi bi-check-circle"></i>
+            </div>
+            <div>
+                <div class="fs-3 fw-bold">{{ stats.available }}</div>
+                <div class="small text-muted">Active Available</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="fb-stat-card d-flex align-items-center gap-3">
+            <div class="fb-stat-icon fb-icon-orange">
+                <i class="bi bi-bag-check"></i>
+            </div>
+            <div>
+                <div class="fs-3 fw-bold">{{ stats.claimed }}</div>
+                <div class="small text-muted">Pending Pickup</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="fb-stat-card d-flex align-items-center gap-3">
+            <div class="fb-stat-icon fb-icon-cream">
+                <i class="bi bi-patch-check"></i>
+            </div>
+            <div>
+                <div class="fs-3 fw-bold">{{ stats.collected }}</div>
+                <div class="small text-muted">Collected</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Donations Table -->
+<div class="fb-card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0">Recent Food Donations</h4>
+        <a href="{{ url_for('my_donations') }}" class="small fw-semibold text-decoration-none" style="color: var(--fb-green);">
+            View All &rarr;
+        </a>
+    </div>
+
+    {% if recent_donations %}
+        <div class="table-responsive">
+            <table class="table align-middle fb-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Food Item</th>
+                        <th>Category</th>
+                        <th>Quantity</th>
+                        <th>Deadline</th>
+                        <th>Status</th>
+                        <th>Receiver</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in recent_donations %}
+                        {% set is_expired = (item.status == 'available' and item.deadline < current_time) %}
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">{{ item.food_name }}</div>
+                                <small class="text-muted">{{ item.pickup_address }}</small>
+                            </td>
+                            <td><span class="fb-badge-category">{{ item.category }}</span></td>
+                            <td>{{ item.quantity }}</td>
+                            <td class="small">{{ item.deadline }}</td>
+                            <td>
+                                {% if item.status == 'collected' %}
+                                    <span class="badge rounded-pill fb-badge-collected">Collected</span>
+                                {% elif item.status == 'claimed' %}
+                                    <span class="badge rounded-pill fb-badge-claimed">Claimed</span>
+                                {% elif is_expired %}
+                                    <span class="badge rounded-pill fb-badge-expired">Expired</span>
+                                {% else %}
+                                    <span class="badge rounded-pill fb-badge-available">Available</span>
+                                {% endif %}
+                            </td>
+                            <td class="small">
+                                {% if item.receiver_name %}
+                                    <div class="fw-semibold">{{ item.receiver_name }}</div>
+                                    <span class="text-muted">{{ item.receiver_phone }}</span>
+                                {% else %}
+                                    <span class="text-muted">&mdash;</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                {% if item.status == 'claimed' %}
+                                    <form action="{{ url_for('mark_collected', donation_id=item.id) }}" method="POST"
+                                          data-confirm="Mark '{{ item.food_name }}' as collected?">
+                                        <input type="hidden" name="next" value="/donor/dashboard">
+                                        <button type="submit" class="btn btn-sm btn-fb-primary">
+                                            <i class="bi bi-check2-all me-1"></i>Mark Collected
+                                        </button>
+                                    </form>
+                                {% elif item.status == 'collected' %}
+                                    <span class="small text-success fw-semibold">
+                                        <i class="bi bi-check-circle-fill me-1"></i>Completed
+                                    </span>
+                                {% else %}
+                                    <span class="small text-muted">No action needed</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="text-center py-4">
+            <i class="bi bi-inbox fs-1 text-muted d-block mb-2"></i>
+            <p class="text-muted mb-3">You haven't posted any food donations yet.</p>
+            <a href="{{ url_for('add_food') }}" class="btn btn-fb-orange">
+                <i class="bi bi-plus-circle me-1"></i>Post Your First Donation
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

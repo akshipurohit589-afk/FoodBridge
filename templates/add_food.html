@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Add Food Donation - FoodBridge{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-2">
+    <div class="col-lg-8">
+        <div class="fb-card p-4 p-md-5">
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <div class="fb-stat-icon fb-icon-orange">
+                    <i class="bi bi-plus-circle-fill"></i>
+                </div>
+                <div>
+                    <h2 class="fw-bold mb-0" style="color: var(--fb-green-dark);">Add Food Donation</h2>
+                    <p class="text-muted small mb-0">Share surplus food details so receivers can claim and pick it up on time.</p>
+                </div>
+            </div>
+
+            <form action="{{ url_for('add_food') }}" method="POST">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="food_name" class="form-label fw-semibold">Food Name</label>
+                        <input type="text" class="form-control" id="food_name" name="food_name"
+                               value="{{ form_data.get('food_name', '') }}"
+                               placeholder="e.g., Vegetable Biryani Trays" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="category" class="form-label fw-semibold">Food Category</label>
+                        <select class="form-select" id="category" name="category" required>
+                            <option value="" disabled {% if not form_data.get('category') %}selected{% endif %}>
+                                Choose category...
+                            </option>
+                            {% for cat in food_categories %}
+                                <option value="{{ cat }}" {% if form_data.get('category') == cat %}selected{% endif %}>
+                                    {{ cat }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="quantity" class="form-label fw-semibold">Quantity</label>
+                        <input type="text" class="form-control" id="quantity" name="quantity"
+                               value="{{ form_data.get('quantity', '') }}"
+                               placeholder="e.g., 25 meal boxes / 10 kg" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="deadline" class="form-label fw-semibold">Collection Deadline</label>
+                        <input type="datetime-local" class="form-control" id="deadline" name="deadline"
+                               value="{{ form_data.get('deadline', '') }}" required>
+                        <div class="form-text">Food cannot be claimed after this date &amp; time.</div>
+                    </div>
+
+                    <div class="col-12">
+                        <label for="pickup_address" class="form-label fw-semibold">Pickup Address</label>
+                        <input type="text" class="form-control" id="pickup_address" name="pickup_address"
+                               value="{{ form_data.get('pickup_address', '') }}"
+                               placeholder="Full street address and landmark" required>
+                    </div>
+
+                    <div class="col-12">
+                        <label for="description" class="form-label fw-semibold">Description &amp; Handling Notes</label>
+                        <textarea class="form-control" id="description" name="description" rows="3"
+                                  placeholder="Mention freshness, vegetarian/non-veg info, packaging, or pickup instructions..."
+                                  required>{{ form_data.get('description', '') }}</textarea>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <button type="submit" class="btn btn-fb-orange px-4">
+                        <i class="bi bi-check2-circle me-1"></i>Publish Donation
+                    </button>
+                    <a href="{{ url_for('donor_dashboard') }}" class="btn btn-outline-secondary rounded-3 px-4">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

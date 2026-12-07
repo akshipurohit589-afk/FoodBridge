@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+
+{% block title %}FoodBridge - Connecting Surplus Food to Communities{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="fb-hero mb-5">
+    <div class="row align-items-center gy-4">
+        <div class="col-lg-7">
+            <span class="fb-hero-badge mb-3">
+                <i class="bi bi-heart-fill"></i>
+                Zero Food Waste Community Platform
+            </span>
+            <h1 class="display-5 fw-bold mb-3">
+                Bridge the Gap Between <span style="color: #F4A261;">Surplus Food</span> and Empty Plates
+            </h1>
+            <p class="lead mb-4 text-white-75">
+                FoodBridge enables restaurants, event organizers, and households to share fresh surplus food
+                with verified shelters, NGOs, and community receivers before it goes to waste.
+            </p>
+            <div class="d-flex flex-wrap gap-3">
+                {% if session.get('user_role') == 'donor' %}
+                    <a href="{{ url_for('add_food') }}" class="btn btn-fb-orange btn-lg px-4">
+                        <i class="bi bi-plus-circle me-2"></i>Donate Surplus Food
+                    </a>
+                    <a href="{{ url_for('donor_dashboard') }}" class="btn btn-outline-light btn-lg px-4">
+                        Go to Dashboard
+                    </a>
+                {% elif session.get('user_role') == 'receiver' %}
+                    <a href="{{ url_for('available_food') }}" class="btn btn-fb-orange btn-lg px-4">
+                        <i class="bi bi-search-heart me-2"></i>Browse Available Food
+                    </a>
+                    <a href="{{ url_for('receiver_dashboard') }}" class="btn btn-outline-light btn-lg px-4">
+                        Go to Dashboard
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('register') }}" class="btn btn-fb-orange btn-lg px-4">
+                        <i class="bi bi-person-plus me-2"></i>Join FoodBridge
+                    </a>
+                    <a href="{{ url_for('available_food') }}" class="btn btn-outline-light btn-lg px-4">
+                        <i class="bi bi-basket me-2"></i>View Available Food
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="fb-hero-card">
+                <h5 class="fw-bold mb-3">
+                    <i class="bi bi-lightning-charge-fill me-2" style="color: #F4A261;"></i>
+                    How FoodBridge Works
+                </h5>
+                <div class="d-flex align-items-start gap-3 mb-3">
+                    <span class="badge rounded-pill text-bg-light px-3 py-2 fw-bold">1</span>
+                    <div>
+                        <div class="fw-semibold">Donors List Surplus Food</div>
+                        <small class="text-white-50">Add quantity, pickup address, and collection deadline.</small>
+                    </div>
+                </div>
+                <div class="d-flex align-items-start gap-3 mb-3">
+                    <span class="badge rounded-pill text-bg-light px-3 py-2 fw-bold">2</span>
+                    <div>
+                        <div class="fw-semibold">Receivers Browse &amp; Claim</div>
+                        <small class="text-white-50">Search by food name or category and claim safely in one click.</small>
+                    </div>
+                </div>
+                <div class="d-flex align-items-start gap-3">
+                    <span class="badge rounded-pill text-bg-light px-3 py-2 fw-bold">3</span>
+                    <div>
+                        <div class="fw-semibold">Pickup &amp; Mark Collected</div>
+                        <small class="text-white-50">Donor confirms collection once the food is handed over.</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Statistics Cards -->
+<section class="mb-5">
+    <div class="row g-3">
+        <div class="col-sm-6 col-lg-3">
+            <div class="fb-stat-card d-flex align-items-center gap-3">
+                <div class="fb-stat-icon fb-icon-green">
+                    <i class="bi bi-box2-heart"></i>
+                </div>
+                <div>
+                    <div class="fs-3 fw-bold">{{ stats.total_donations }}</div>
+                    <div class="small text-muted">Total Donations Listed</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="fb-stat-card d-flex align-items-center gap-3">
+                <div class="fb-stat-icon fb-icon-orange">
+                    <i class="bi bi-clock"></i>
+                </div>
+                <div>
+                    <div class="fs-3 fw-bold">{{ stats.available_donations }}</div>
+                    <div class="small text-muted">Available Right Now</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="fb-stat-card d-flex align-items-center gap-3">
+                <div class="fb-stat-icon fb-icon-green">
+                    <i class="bi bi-check2-circle"></i>
+                </div>
+                <div>
+                    <div class="fs-3 fw-bold">{{ stats.claimed_or_collected }}</div>
+                    <div class="small text-muted">Meals Rescued</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="fb-stat-card d-flex align-items-center gap-3">
+                <div class="fb-stat-icon fb-icon-cream">
+                    <i class="bi bi-people"></i>
+                </div>
+                <div>
+                    <div class="fs-3 fw-bold">{{ stats.total_donors + stats.total_receivers }}</div>
+                    <div class="small text-muted">Registered Members</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Recent Available Food Donations -->
+<section class="mb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h2 class="h3 fw-bold mb-1" style="color: var(--fb-green-dark);">Freshly Available Donations</h2>
+            <p class="text-muted mb-0">Ready for pickup before their collection deadline.</p>
+        </div>
+        <a href="{{ url_for('available_food') }}" class="btn btn-fb-outline">
+            View All Available <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+    </div>
+
+    {% if recent_available %}
+        <div class="row g-4">
+            {% for item in recent_available %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="fb-card fb-card-hover h-100 p-4 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="fb-badge-category">{{ item.category }}</span>
+                            <span class="small text-muted" data-deadline="{{ item.deadline }}">
+                                <i class="bi bi-hourglass-split me-1"></i>{{ item.deadline }}
+                            </span>
+                        </div>
+                        <h5 class="fw-bold mb-1">{{ item.food_name }}</h5>
+                        <p class="small text-muted mb-3">{{ item.description }}</p>
+
+                        <div class="mt-auto small">
+                            <div class="mb-1">
+                                <i class="bi bi-box-seam me-2 text-success"></i>
+                                <strong>Quantity:</strong> {{ item.quantity }}
+                            </div>
+                            <div class="mb-1">
+                                <i class="bi bi-geo-alt me-2 text-danger"></i>
+                                <strong>Pickup:</strong> {{ item.pickup_address }}
+                            </div>
+                            <div class="mb-3">
+                                <i class="bi bi-calendar-event me-2 text-warning"></i>
+                                <strong>Deadline:</strong> {{ item.deadline }}
+                            </div>
+
+                            {% if session.get('user_role') == 'receiver' %}
+                                <form action="{{ url_for('claim_food', donation_id=item.id) }}" method="POST"
+                                      data-confirm="Confirm claiming '{{ item.food_name }}'?">
+                                    <button type="submit" class="btn btn-fb-orange w-100">
+                                        <i class="bi bi-hand-index-thumb me-1"></i>Claim Donation
+                                    </button>
+                                </form>
+                            {% elif not session.get('user_id') %}
+                                <a href="{{ url_for('login') }}" class="btn btn-fb-outline w-100">
+                                    Login as Receiver to Claim
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="fb-card p-5 text-center">
+            <i class="bi bi-basket fs-1 text-muted mb-2 d-block"></i>
+            <h5 class="fw-semibold">No active food donations right now</h5>
+            <p class="text-muted mb-3">Be the first donor to post surplus food for your community today.</p>
+            {% if session.get('user_role') == 'donor' %}
+                <a href="{{ url_for('add_food') }}" class="btn btn-fb-primary">Add Food Donation</a>
+            {% else %}
+                <a href="{{ url_for('register') }}" class="btn btn-fb-primary">Register as Donor</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</section>
+
+<!-- Why FoodBridge Section -->
+<section class="fb-section-cream">
+    <div class="row g-4 text-center">
+        <div class="col-md-4">
+            <div class="fb-stat-icon fb-icon-green mx-auto mb-3">
+                <i class="bi bi-shield-check"></i>
+            </div>
+            <h5 class="fw-bold">Safe &amp; Transparent</h5>
+            <p class="small text-muted mb-0">
+                Every listing includes food details, pickup address, and strict expiration deadlines.
+            </p>
+        </div>
+        <div class="col-md-4">
+            <div class="fb-stat-icon fb-icon-orange mx-auto mb-3">
+                <i class="bi bi-arrow-left-right"></i>
+            </div>
+            <h5 class="fw-bold">No Duplicate Claims</h5>
+            <p class="small text-muted mb-0">
+                Atomic database transactions ensure each donation is claimed by only one receiver.
+            </p>
+        </div>
+        <div class="col-md-4">
+            <div class="fb-stat-icon fb-icon-green mx-auto mb-3">
+                <i class="bi bi-graph-up-arrow"></i>
+            </div>
+            <h5 class="fw-bold">Track Every Meal</h5>
+            <p class="small text-muted mb-0">
+                Both donors and receivers can view complete history from listing to collection.
+            </p>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}My Claims - FoodBridge{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h2 class="fw-bold mb-1" style="color: var(--fb-green-dark);">
+            <i class="bi bi-bag-check me-2"></i>My Claimed Food History
+        </h2>
+        <p class="text-muted mb-0">View pickup locations, donor contact info, and collection status for your claims.</p>
+    </div>
+    <a href="{{ url_for('available_food') }}" class="btn btn-fb-orange">
+        <i class="bi bi-search-heart me-1"></i>Browse More Food
+    </a>
+</div>
+
+{% if claims %}
+    <div class="row g-4">
+        {% for claim in claims %}
+            <div class="col-md-6">
+                <div class="fb-card p-4 h-100 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="fb-badge-category">{{ claim.category }}</span>
+                        {% if claim.status == 'collected' %}
+                            <span class="badge rounded-pill fb-badge-collected">Collected</span>
+                        {% else %}
+                            <span class="badge rounded-pill fb-badge-claimed">Claimed - Ready for Pickup</span>
+                        {% endif %}
+                    </div>
+
+                    <h5 class="fw-bold mb-1">{{ claim.food_name }}</h5>
+                    <p class="small text-muted mb-3">{{ claim.description }}</p>
+
+                    <div class="p-3 rounded-3 small mb-3" style="background-color: var(--fb-cream);">
+                        <div class="mb-1"><strong>Quantity:</strong> {{ claim.quantity }}</div>
+                        <div class="mb-1"><strong>Donor:</strong> {{ claim.donor_name }}</div>
+                        <div class="mb-1"><strong>Donor Phone:</strong> {{ claim.donor_phone }}</div>
+                        <div class="mb-1"><strong>Pickup Address:</strong> {{ claim.pickup_address }}</div>
+                        <div><strong>Collection Deadline:</strong> {{ claim.deadline }}</div>
+                    </div>
+
+                    <div class="mt-auto small text-muted d-flex justify-content-between">
+                        <span><i class="bi bi-clock me-1"></i>Claimed: {{ claim.claimed_at }}</span>
+                        {% if claim.collected_at %}
+                            <span class="text-success fw-semibold">
+                                <i class="bi bi-check-circle-fill me-1"></i>Collected: {{ claim.collected_at }}
+                            </span>
+                        {% else %}
+                            <span class="text-warning fw-semibold">Pending donor confirmation</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="fb-card p-5 text-center">
+        <i class="bi bi-bag fs-1 text-muted d-block mb-2"></i>
+        <h5 class="fw-semibold">You haven't claimed any food yet</h5>
+        <p class="text-muted mb-3">Explore available food donations posted by local donors.</p>
+        <a href="{{ url_for('available_food') }}" class="btn btn-fb-orange">Browse Available Food</a>
+    </div>
+{% endif %}
+{% endblock %}
